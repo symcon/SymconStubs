@@ -1,0 +1,15 @@
+{
+    "id": "{5E0C7B14-2A6D-4F38-9B1E-7C3D8A2F6E91}",
+    "name": "DataFlowHIDDevice",
+    "type": 3,
+    "vendor": "Symcon GmbH",
+    "aliases": [],
+    "parentRequirements": [
+        "{4A550680-80C5-4465-971E-BBF83205A02B}"
+    ],
+    "childRequirements": [],
+    "implemented": [
+        "{FD7FF32C-331E-4F6B-8BA8-F73982EF5AA7}"
+    ],
+    "prefix": "DFHID"
+}

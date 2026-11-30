@@ -1,0 +1,16 @@
+{
+    "id": "{E6D7692A-7F4C-441D-827B-64062CFE1C02}",
+    "name": "HID",
+    "type": 1,
+    "vendor": "Symcon GmbH",
+    "aliases": [],
+    "url": "https://www.symcon.de/en/service/documentation/module-reference/io/hid/",
+    "parentRequirements": [],
+    "childRequirements": [
+        "{FD7FF32C-331E-4F6B-8BA8-F73982EF5AA7}"
+    ],
+    "implemented": [
+        "{4A550680-80C5-4465-971E-BBF83205A02B}"
+    ],
+    "prefix": "HID"
+}

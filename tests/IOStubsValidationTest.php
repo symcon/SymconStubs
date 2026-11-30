@@ -36,6 +36,11 @@ class IOStubsValidationTest extends TestCaseSymconValidation
         $this->validateModule(__DIR__ . '/../IOStubs/UDPSocket');
     }
 
+    public function testValidateHID(): void
+    {
+        $this->validateModule(__DIR__ . '/../IOStubs/HID');
+    }
+
     public function testValidateVirtualIO(): void
     {
         $this->validateModule(__DIR__ . '/../IOStubs/VirtualIO');
