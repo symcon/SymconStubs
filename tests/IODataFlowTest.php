@@ -26,6 +26,11 @@ class IODataFlowTest extends TestCase
     private const USCK_TX_PACKET = '{8E4D9B23-E0F2-1E05-41D8-C21EA53B8706}';
     private const HTTP_TX_PAGE = '{D4C1D08F-CD3B-494B-BE18-B36EF73B8F43}';
 
+    private const HID = '{E6D7692A-7F4C-441D-827B-64062CFE1C02}';
+    private const HID_DEVICE = '{5E0C7B14-2A6D-4F38-9B1E-7C3D8A2F6E91}';
+    private const HID_RX = '{FD7FF32C-331E-4F6B-8BA8-F73982EF5AA7}';
+    private const HID_TX = '{4A550680-80C5-4465-971E-BBF83205A02B}';
+
     protected function setUp(): void
     {
         IPS\Kernel::reset();
@@ -196,6 +201,60 @@ class IODataFlowTest extends TestCase
             'ClientPort' => 1234,
             'Broadcast'  => 2,
         ], $parent->PopPacket());
+    }
+
+    public function testForwardHIDEventOfStrictChild(): void
+    {
+        [$parent, $child] = $this->connect(self::HID, self::HID_DEVICE);
+
+        $child->Send(json_encode([
+            'DataID'  => self::HID_TX,
+            'EventID' => 0,
+            'Buffer'  => '01002003ca000000',
+        ]));
+
+        $this->assertSame([
+            'EventID' => 0,
+            'Buffer'  => "\x01\x00\x20\x03\xCA\x00\x00\x00",
+        ], $parent->PopEvent());
+        $this->assertFalse($parent->HasEvent());
+    }
+
+    public function testHIDSendEvent(): void
+    {
+        $id = IPS_CreateInstance(self::HID);
+
+        $this->assertTrue(HID_SendEvent($id, 2, "\xFF\x01"));
+        $this->assertSame([
+            'EventID' => 2,
+            'Buffer'  => "\xFF\x01",
+        ], IPS\InstanceManager::getInstanceInterface($id)->PopEvent());
+    }
+
+    public function testStrictChildReceivesHIDEventAsHex(): void
+    {
+        [$parent, $child] = $this->connect(self::HID, self::HID_DEVICE);
+
+        $parent->PushEvent(0, "\x05\x00\xFF");
+
+        $this->assertSame([[
+            'DataID'  => self::HID_RX,
+            'EventID' => 0,
+            'Buffer'  => '0500ff',
+        ]], $child->received);
+    }
+
+    public function testHIDRespectsReceiveDataFilter(): void
+    {
+        [$parent, $child] = $this->connect(self::HID, self::HID_DEVICE);
+        //A filter, which never matches, blocks every report (e.g. for devices without feedback)
+        (function () {
+            $this->SetReceiveDataFilter('.*"DataID":"".*');
+        })->call($child);
+
+        $parent->PushEvent(0, "\x05\x00");
+
+        $this->assertSame([], $child->received);
     }
 
     public function testVirtualIOAnswersHTTPRequest(): void
